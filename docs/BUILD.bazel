@@ -1,28 +1,30 @@
-load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
-load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
-load("@stardoc//stardoc:stardoc.bzl", "stardoc")
+load("//readme:module.bzl", "api_docs", "module_readme")
 
 package(default_visibility = ["//visibility:public"])
 
-# Reference docs are stardoc-generated *and* committed. The diff_test asserts the
-# committed defs.md matches what stardoc produces; CI fails if readme()'s
-# docstring changes without `bazel run //docs:update`.
-
-stardoc(
-    name = "defs_doc",
-    out = "defs.md.generated",
-    input = "//readme:defs.bzl",
-    deps = ["//readme:defs_bzl"],
-)
-
-diff_test(
-    name = "defs_doc_up_to_date",
-    file1 = "defs.md",
-    file2 = ":defs_doc",
-)
-
-sh_binary(
+# Reference pages are generated from the docstrings and committed. Update them
+# with `bazel run //docs:update`; the tests fail when a page is out of date.
+api_docs(
     name = "update",
-    srcs = ["update.sh"],
-    data = [":defs_doc"],
+    docs = {
+        "defs.md": [
+            "//readme:defs.bzl",
+            "//readme:defs_bzl",
+        ],
+        "module.md": [
+            "//readme:module.bzl",
+            "//readme:module_bzl",
+        ],
+    },
+)
+
+# The README's prose is README.md.tmpl. Update README.md with
+# `bazel run //docs:module_readme.write`.
+module_readme(
+    name = "module_readme",
+    api = {
+        "defs.md": "`readme()` and the re-exported `markdown_fragment` and `markdown_document`",
+        "module.md": "`module_readme()` and `api_docs()`",
+    },
+    template = "README.md.tmpl",
 )
