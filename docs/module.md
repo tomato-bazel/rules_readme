@@ -70,6 +70,9 @@ Creates `<name>.write` (`bazel run` it to update the README) and
 `<name>.write_test` (fails when the README is out of date). The package that
 holds `write_to` has to export it: `exports_files(["README.md"])`.
 
+Creates nothing under a build tool that lacks `native.module_version`, such
+as Roma 0.1.0-alpha.8, so the package still loads there.
+
 
 **PARAMETERS**
 

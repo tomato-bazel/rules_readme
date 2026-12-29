@@ -17,7 +17,7 @@ common --registry=https://bcr.bazel.build/
 Then in `MODULE.bazel`:
 
 ```starlark
-bazel_dep(name = "rules_readme", version = "0.0.5")
+bazel_dep(name = "rules_readme", version = "0.0.6")
 ```
 
 ## Usage
