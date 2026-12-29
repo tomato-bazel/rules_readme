@@ -2,6 +2,20 @@
 
 All notable changes to `rules_readme`.
 
+## 0.0.6
+
+Fix, no migration needed.
+
+### Fixed
+
+- `module_readme()` no longer breaks packages under Roma, which has no
+  `native.module_version` yet: the macro creates no targets there. `api_docs()`
+  works in both, and Bazel checks the README as before.
+
+### Changed
+
+- CI uses the shared rules workflow, and the Roma job builds and tests `//...`.
+
 ## 0.0.5
 
 Additive, no migration needed.

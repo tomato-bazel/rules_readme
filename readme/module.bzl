@@ -85,6 +85,9 @@ def module_readme(
     `<name>.write_test` (fails when the README is out of date). The package that
     holds `write_to` has to export it: `exports_files(["README.md"])`.
 
+    Creates nothing under a build tool that lacks `native.module_version`, such
+    as Roma 0.1.0-alpha.8, so the package still loads there.
+
     Args:
       name: target name.
       template: the README's prose. Relative links in it are resolved from
@@ -98,6 +101,12 @@ def module_readme(
       write_to: label of the README to write.
       **kwargs: forwarded (visibility, tags, …).
     """
+
+    # Without the version there is no README to compare with. Bazel has both
+    # functions, so its tests never take this way out.
+    if not (hasattr(native, "module_name") and hasattr(native, "module_version")):
+        return
+
     version = native.module_version()
     if not version:
         fail("module_readme(%s): MODULE.bazel sets no version, so there is none to show." % name)

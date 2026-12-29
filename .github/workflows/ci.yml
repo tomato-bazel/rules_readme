@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 permissions:
   contents: read
@@ -14,6 +13,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  rules:
+    uses: tomato-bazel/setup-tbzl/.github/workflows/rules-ci.yml@v1
+
   roma:
     name: Roma alpha.7 on Boston
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
@@ -47,7 +49,7 @@ jobs:
             exit 1
           fi
           printf 'home=%s\npath=%s\n' "$scratch/home" "$isolated_path" >> "$GITHUB_OUTPUT"
-      - name: Roma build and test //examples/...
+      - name: Roma build and test //...
         uses: tomato-bazel/setup-tbzl/roma@d4198ff8b1317fa5d1f86e5b2bbe9d2d51d139ab # roma-v0.1.0
         env:
           HOME: ${{ steps.environment.outputs.home }}
@@ -61,8 +63,14 @@ jobs:
           registries: |
             https://registry.tbzl.dev
             https://bcr.bazel.build
-          build-args: //examples/...
-          test-args: //examples/...
+          build-args: |
+            --define
+            @protobuf//bazel/toolchains:prefer_prebuilt_protoc=true
+            //...
+          test-args: |
+            --define
+            @protobuf//bazel/toolchains:prefer_prebuilt_protoc=true
+            //...
       - name: Capture roma qualification evidence
         if: always()
         shell: bash
@@ -74,7 +82,7 @@ jobs:
           products=roma-out/bin
           missing=0
           : > "$manifest"
-          for artifact in examples/profile/readme_doc.md; do
+          for artifact in docs/module.md.generated examples/profile/readme_doc.md; do
             if [[ ! -f "$products/$artifact" ]]; then
               echo "::error::Missing product $artifact"
               missing=1
@@ -91,31 +99,13 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  test:
-    name: bazel test
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-latest", "macos-latest"]') || fromJSON('["macos-latest"]') }}
-    steps:
-      - uses: actions/checkout@v4
-      # rules_markdown resolves from the fastverk registry (see .bazelrc).
-      - uses: bazel-contrib/setup-bazel@0.10.0
-        with:
-          bazelisk-cache: true
-          disk-cache: ${{ github.workflow }}-${{ matrix.os }}
-          repository-cache: true
-      - run: bazel test //... --test_output=errors
-
-  buildifier:
-    name: buildifier lint
+  gate:
+    name: rules gate
+    if: always()
+    needs: [rules, roma]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: install buildifier
-        run: |
-          curl -fsSL -o /usr/local/bin/buildifier \
-            https://github.com/bazelbuild/buildtools/releases/download/v7.3.1/buildifier-linux-amd64
-          chmod +x /usr/local/bin/buildifier
-      - run: buildifier --mode=check --lint=warn -r .
+      - uses: tomato-bazel/setup-tbzl/gate@v1
+        with:
+          needs: ${{ toJSON(needs) }}
+          may-skip: roma
