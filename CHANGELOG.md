@@ -2,7 +2,7 @@
 
 All notable changes to `rules_readme`.
 
-## Unreleased
+## 0.0.5
 
 Additive, no migration needed.
 
