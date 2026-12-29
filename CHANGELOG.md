@@ -2,6 +2,24 @@
 
 All notable changes to `rules_readme`.
 
+## 0.0.5
+
+Additive, no migration needed.
+
+### Added
+
+- `module_readme()` in `//readme:module.bzl`: a module's README whose install
+  section takes the name and version from `MODULE.bazel`. A version bump fails
+  its test until the README is written again.
+- `api_docs()` in the same file: stardoc reference pages with an update target
+  and a test for each page, in place of the block most rules repositories copy.
+
+### Changed
+
+- `stardoc` is no longer a dev dependency, because `api_docs()` runs it.
+- CI tests `//...` instead of `//examples/...`, so out-of-date reference pages
+  now fail a pull request.
+
 ## 0.0.4
 
 ### Fixed

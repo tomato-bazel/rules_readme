@@ -106,7 +106,7 @@ jobs:
           bazelisk-cache: true
           disk-cache: ${{ github.workflow }}-${{ matrix.os }}
           repository-cache: true
-      - run: bazel test //examples/... --test_output=errors
+      - run: bazel test //... --test_output=errors
 
   buildifier:
     name: buildifier lint
